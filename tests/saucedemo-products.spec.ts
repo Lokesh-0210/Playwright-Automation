@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('https://www.saucedemo.com/');
+
   await page.getByRole('textbox', { name: 'Username' }).fill('standard_user');
   await page.getByRole('textbox', { name: 'Password' }).fill('secret_sauce');
   await page.getByRole('button', { name: 'Login' }).click();
@@ -34,9 +35,7 @@ test('PROD-002: Verify all product names and prices', async ({ page }) => {
   }
 });
 
-test('PROD-003: Verify that a user can add Sauce Labs Backpack to the cart', async ({
-  page,
-}) => {
+test('PROD-003: Verify adding Sauce Labs Backpack to cart', async ({ page }) => {
   const backpackCard = page
     .locator('.inventory_item')
     .filter({ hasText: 'Sauce Labs Backpack' });
@@ -48,15 +47,17 @@ test('PROD-003: Verify that a user can add Sauce Labs Backpack to the cart', asy
   await expect(page.locator('.shopping_cart_badge')).toHaveText('1');
 });
 
-test('PROD-004: Verify the cart badge updates when adding multiple products', async ({
+test('PROD-004: Verify cart badge updates when adding multiple products', async ({
   page,
 }) => {
   const backpackCard = page
     .locator('.inventory_item')
     .filter({ hasText: 'Sauce Labs Backpack' });
+
   const bikeLightCard = page
     .locator('.inventory_item')
     .filter({ hasText: 'Sauce Labs Bike Light' });
+
   const cartBadge = page.locator('.shopping_cart_badge');
 
   await backpackCard.getByRole('button', { name: 'Add to cart' }).click();
@@ -66,10 +67,11 @@ test('PROD-004: Verify the cart badge updates when adding multiple products', as
   await expect(cartBadge).toHaveText('2');
 });
 
-test('PROD-005: Verify a user can remove a product from the cart', async ({ page }) => {
+test('PROD-005: Verify removing a product from cart', async ({ page }) => {
   const backpackCard = page
     .locator('.inventory_item')
     .filter({ hasText: 'Sauce Labs Backpack' });
+
   const cartBadge = page.locator('.shopping_cart_badge');
 
   await backpackCard.getByRole('button', { name: 'Add to cart' }).click();
@@ -80,15 +82,17 @@ test('PROD-005: Verify a user can remove a product from the cart', async ({ page
   await expect(
     backpackCard.getByRole('button', { name: 'Add to cart' }),
   ).toBeVisible();
+
   await expect(cartBadge).toBeHidden();
 });
 
-test('PROD-006: Verify product sorting by Name (A to Z)', async ({ page }) => {
+test('PROD-006: Verify sorting by Name A to Z', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Sort products' }).selectOption({
     label: 'Name (A to Z)',
   });
 
   const productNames = await page.locator('.inventory_item_name').allTextContents();
+
   const sortedProductNames = [...productNames].sort((first, second) =>
     first.localeCompare(second),
   );
@@ -96,12 +100,13 @@ test('PROD-006: Verify product sorting by Name (A to Z)', async ({ page }) => {
   expect(productNames).toEqual(sortedProductNames);
 });
 
-test('PROD-007: Verify product sorting by Name (Z to A)', async ({ page }) => {
+test('PROD-007: Verify sorting by Name Z to A', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Sort products' }).selectOption({
     label: 'Name (Z to A)',
   });
 
   const productNames = await page.locator('.inventory_item_name').allTextContents();
+
   const sortedProductNames = [...productNames].sort((first, second) =>
     second.localeCompare(first),
   );
@@ -109,66 +114,87 @@ test('PROD-007: Verify product sorting by Name (Z to A)', async ({ page }) => {
   expect(productNames).toEqual(sortedProductNames);
 });
 
-test('PROD-008: Verify sorting products by Price (low to high)', async ({ page }) => {
+test('PROD-008: Verify sorting by Price low to high', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Sort products' }).selectOption({
     label: 'Price (low to high)',
   });
 
-  const displayedPrices = await page.locator('.inventory_item_price').allTextContents();
+  const displayedPrices = await page
+    .locator('.inventory_item_price')
+    .allTextContents();
+
   const prices = displayedPrices.map((price) => Number(price.replace('$', '')));
+
   const sortedPrices = [...prices].sort((first, second) => first - second);
 
   expect(prices).toEqual(sortedPrices);
 });
 
-test('PROD-009: Verify sorting products by Price (high to low)', async ({ page }) => {
+test('PROD-009: Verify sorting by Price high to low', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Sort products' }).selectOption({
     label: 'Price (high to low)',
   });
 
-  const displayedPrices = await page.locator('.inventory_item_price').allTextContents();
+  const displayedPrices = await page
+    .locator('.inventory_item_price')
+    .allTextContents();
+
   const prices = displayedPrices.map((price) => Number(price.replace('$', '')));
+
   const sortedPrices = [...prices].sort((first, second) => second - first);
 
   expect(prices).toEqual(sortedPrices);
 });
 
-test('PROD-010: Verify clicking a product opens its details page', async ({ page }) => {
+test('PROD-010: Verify clicking a product opens details page', async ({ page }) => {
   const backpackCard = page
     .locator('.inventory_item')
     .filter({ hasText: 'Sauce Labs Backpack' });
 
   await expect(backpackCard).toHaveCount(1);
+
   await backpackCard.locator('.inventory_item_name').click();
 
   await expect(page.locator('div.inventory_details')).toBeVisible();
   await expect(page.getByText('Sauce Labs Backpack', { exact: true })).toBeVisible();
   await expect(page.getByText('$29.99', { exact: true })).toBeVisible();
+
   await expect(page.getByRole('button', { name: 'Add to cart' })).toBeVisible();
 });
 
-test('PROD-011: Verify the navigation menu opens and displays menu options', async ({
-  page,
-}) => {
+test('PROD-011: Verify navigation menu options', async ({ page }) => {
   await page.getByRole('button', { name: 'Open Menu' }).click();
 
   await expect(
-    page.getByRole('navigation').getByRole('button', { name: 'All Items', exact: true }),
+    page.getByRole('navigation').getByRole('button', {
+      name: 'All Items',
+      exact: true,
+    }),
   ).toBeVisible();
+
   await expect(
-    page.getByRole('navigation').getByRole('link', { name: 'About', exact: true }),
+    page.getByRole('navigation').getByRole('link', {
+      name: 'About',
+      exact: true,
+    }),
   ).toBeVisible();
+
   await expect(
-    page.getByRole('navigation').getByRole('button', { name: 'Logout', exact: true }),
+    page.getByRole('navigation').getByRole('button', {
+      name: 'Logout',
+      exact: true,
+    }),
   ).toBeVisible();
+
   await expect(
-    page
-      .getByRole('navigation')
-      .getByRole('button', { name: 'Reset App State', exact: true }),
+    page.getByRole('navigation').getByRole('button', {
+      name: 'Reset App State',
+      exact: true,
+    }),
   ).toBeVisible();
 });
 
-test('PROD-012: Verify the cart page displays the selected product correctly', async ({
+test('PROD-012: Verify cart displays selected product correctly', async ({
   page,
 }) => {
   const backpackCard = page
@@ -176,16 +202,22 @@ test('PROD-012: Verify the cart page displays the selected product correctly', a
     .filter({ hasText: 'Sauce Labs Backpack' });
 
   await backpackCard.getByRole('button', { name: 'Add to cart' }).click();
+
   await page.locator('.shopping_cart_link').click();
 
   await expect(page.getByText('Your Cart', { exact: true })).toBeVisible();
-  const cartItem = page.locator('.cart_item').filter({
-    hasText: 'Sauce Labs Backpack',
-  });
+
+  const cartItem = page
+    .locator('.cart_item')
+    .filter({ hasText: 'Sauce Labs Backpack' });
+
   await expect(cartItem).toHaveCount(1);
+
   await expect(
     cartItem.getByText('Sauce Labs Backpack', { exact: true }),
   ).toBeVisible();
+
   await expect(cartItem.getByText('$29.99', { exact: true })).toBeVisible();
+
   await expect(page.getByRole('button', { name: 'Checkout' })).toBeVisible();
 });
